@@ -1,37 +1,37 @@
-var path = require("path");
-var webpack = require("webpack");
+import path from "path";
+import TerserPlugin from "terser-webpack-plugin";
+import ESLintPlugin from "eslint-webpack-plugin";
 
-module.exports = {
+export default {
   entry: {
-    "jsnes": "./src/index.js",
+    jsnes: "./src/index.js",
     "jsnes.min": "./src/index.js",
   },
+  mode: "production",
   devtool: "source-map",
   output: {
-    path: path.resolve(__dirname, "dist"),
+    path: path.resolve(import.meta.dirname, "dist"),
     filename: "[name].js",
     library: "jsnes",
     libraryTarget: "umd",
-    umdNamedDefine: true
+    globalObject: "globalThis",
+    umdNamedDefine: true,
+    clean: true,
   },
-  module: {
-    rules: [
-      {
-        test: /\.js$/,
-        enforce: "pre",
-        exclude: /node_modules/,
-        use: [
-          {
-            loader: "eslint-loader"
-          }
-        ]
-      }
-    ]
+  module: {},
+  optimization: {
+    minimize: true,
+    minimizer: [
+      new TerserPlugin({
+        include: /\.min\.js$/,
+        extractComments: false,
+      }),
+    ],
   },
   plugins: [
-    new webpack.optimize.UglifyJsPlugin({
-      include: /\.min\.js$/,
-      sourceMap: true
-    })
-  ]
+    new ESLintPlugin({
+      extensions: ["js"],
+      exclude: "node_modules",
+    }),
+  ],
 };
